@@ -100,7 +100,7 @@ const PAGE = path.join(__dirname, 'public', 'index.html');
 http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/api/news') {
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(JSON.stringify(cache));
   }
   if (url === '/healthz') {
