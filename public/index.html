@@ -19,7 +19,7 @@ let data=null,sel=null,layer=null;const byName={};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const map=L.map("map",{zoomSnap:.25,attributionControl:true});
-function codeFor(f){const n=norm(f.properties[PROP]||f.properties.name||"");
+function codeFor(f){const n=norm(f.name||f.properties?.[PROP]||f.properties?.name||"");
  for(const [code,s] of Object.entries(data?.states||{})){const sn=norm(s.name).replace(/ kraj$/,"");if(n.includes(sn)||sn.includes(n))return code;}return null;}
 function color(n){return !n?"#1a1f29":n<=3?"#3a2430":n<=7?"#5c2432":n<=11?"#8c2b3a":"#e63946";}
 function style(f){const c=codeFor(f),n=c?data.states[c].count:0;return{fillColor:color(n),fillOpacity:1,color:sel&&c===sel?"#fff":"#161a22",weight:sel&&c===sel?2.5:.8};}
@@ -35,7 +35,7 @@ function render(){const side=document.getElementById("side");if(!data)return;
 async function load(){try{const r=await fetch("/api/news",{cache:"no-store"});data=await r.json();if(layer)layer.setStyle(style);render();}catch(e){document.getElementById("status").textContent="Zprávy se nepodařilo načíst";}}
 Promise.all([fetch(GEO).then(r=>r.json()),load()]).then(([geo])=>{
  layer=L.geoJSON(geo,{style,onEachFeature:(f,l)=>{const c=codeFor(f);l.on("click",()=>{sel=sel===c?null:c;layer.setStyle(style);render();});
-  l.bindTooltip(()=>{const cc=codeFor(f);return cc?`${data.states[cc].name}: ${data.states[cc].count}`:(f.properties[PROP]||"");});}}).addTo(map);
+  l.bindTooltip(()=>{const cc=codeFor(f);return cc?`${data.states[cc].name}: ${data.states[cc].count}`:(f.name||"");});}}).addTo(map);
  map.fitBounds(layer.getBounds(),{padding:[10,10]});render();});
 load();setInterval(load,60000);
 </script></body></html>
