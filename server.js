@@ -1,6 +1,7 @@
 'use strict';
 // Server bez externích knihoven (Node 18+). Stahuje titulky z Google News RSS pro každý kraj ČR.
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
@@ -102,6 +103,14 @@ http.createServer((req, res) => {
   if (url === '/api/news') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(JSON.stringify(cache));
+  }
+  if (url === '/api/japan') {
+    https.get('https://japan-krimi-izjf.onrender.com/data/news.json', r => {
+      let d=''; r.on('data',c=>d+=c); r.on('end',()=>{
+        res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*'});
+        res.end(d);});
+    }).on('error',()=>{res.writeHead(502,{'Access-Control-Allow-Origin':'*'});res.end('{}');});
+    return;
   }
   if (url === '/healthz') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
